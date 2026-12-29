@@ -3,6 +3,7 @@ package com.sams.controller;
 import com.sams.entity.Lecturer;
 import com.sams.service.LecturerService;
 import com.sams.service.impl.LecturerServiceImpl;
+import com.sams.util.ValidationUtil;
 import com.sams.util.ViewUtil;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -58,8 +59,7 @@ public class LecturerManagementController {
 
     @FXML
     public void handleAddLecturer() {
-        if (empIdField.getText().isBlank() || nameField.getText().isBlank()) {
-            ViewUtil.showWarning("Validation Error", "Employee ID and name are required.");
+        if (!validateLecturerForm()) {
             return;
         }
         try {
@@ -67,6 +67,7 @@ public class LecturerManagementController {
             lecturerService.addLecturer(lecturer);
             loadLecturers();
             clearFields();
+            ViewUtil.showInfo("Lecturer Saved", "Lecturer record added successfully.");
         } catch (Exception e) {
             ViewUtil.showError("Save Failed", e.getMessage());
         }
@@ -74,19 +75,41 @@ public class LecturerManagementController {
 
     @FXML
     public void handleUpdateLecturer() {
-        if (selectedLecturer != null) {
-            try {
-                selectedLecturer.setEmployeeId(empIdField.getText().trim());
-                selectedLecturer.setName(nameField.getText().trim());
-                selectedLecturer.setEmail(emailField.getText().trim());
-                selectedLecturer.setPhone(phoneField.getText().trim());
-                lecturerService.updateLecturer(selectedLecturer);
-                loadLecturers();
-                clearFields();
-            } catch (Exception e) {
-                ViewUtil.showError("Update Failed", e.getMessage());
-            }
+        if (selectedLecturer == null) {
+            ViewUtil.showWarning("Selection Required", "Please select a lecturer to update.");
+            return;
         }
+        if (!validateLecturerForm()) {
+            return;
+        }
+        try {
+            selectedLecturer.setEmployeeId(empIdField.getText().trim());
+            selectedLecturer.setName(nameField.getText().trim());
+            selectedLecturer.setEmail(emailField.getText().trim());
+            selectedLecturer.setPhone(phoneField.getText().trim());
+            lecturerService.updateLecturer(selectedLecturer);
+            loadLecturers();
+            clearFields();
+            ViewUtil.showInfo("Lecturer Updated", "Lecturer record updated successfully.");
+        } catch (Exception e) {
+            ViewUtil.showError("Update Failed", e.getMessage());
+        }
+    }
+
+    private boolean validateLecturerForm() {
+        if (ValidationUtil.isBlank(empIdField.getText()) || ValidationUtil.isBlank(nameField.getText())) {
+            ViewUtil.showWarning("Validation Error", "Employee ID and name are required.");
+            return false;
+        }
+        if (!ValidationUtil.isValidEmail(emailField.getText())) {
+            ViewUtil.showWarning("Validation Error", "Please enter a valid email address.");
+            return false;
+        }
+        if (!ValidationUtil.isValidPhone(phoneField.getText())) {
+            ViewUtil.showWarning("Validation Error", "Please enter a valid phone number.");
+            return false;
+        }
+        return true;
     }
 
     @FXML

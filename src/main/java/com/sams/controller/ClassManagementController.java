@@ -12,6 +12,7 @@ import com.sams.service.impl.ClassScheduleServiceImpl;
 import com.sams.service.impl.CourseServiceImpl;
 import com.sams.service.impl.LecturerServiceImpl;
 import com.sams.service.impl.SubjectServiceImpl;
+import com.sams.util.ValidationUtil;
 import com.sams.util.ViewUtil;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -20,8 +21,8 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.util.StringConverter;
-import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 
 public class ClassManagementController {
 
@@ -99,48 +100,63 @@ public class ClassManagementController {
 
     @FXML
     public void handleAddClass() {
-        if (courseComboBox.getValue() == null || subjectComboBox.getValue() == null || lecturerComboBox.getValue() == null || datePicker.getValue() == null) {
-            ViewUtil.showWarning("Validation Error", "Course, subject, lecturer, and date are required.");
+        LocalTime[] times = validateAndParseScheduleForm();
+        if (times == null) {
             return;
         }
         try {
-            LocalTime startTime = LocalTime.parse(startTimeField.getText().trim());
-            LocalTime endTime = LocalTime.parse(endTimeField.getText().trim());
-            if (!endTime.isAfter(startTime)) {
-                ViewUtil.showWarning("Validation Error", "End time must be after start time.");
-                return;
-            }
-            ClassSchedule schedule = new ClassSchedule(courseComboBox.getValue(), subjectComboBox.getValue(), lecturerComboBox.getValue(), datePicker.getValue(), startTime, endTime);
+            ClassSchedule schedule = new ClassSchedule(courseComboBox.getValue(), subjectComboBox.getValue(), lecturerComboBox.getValue(), datePicker.getValue(), times[0], times[1]);
             classScheduleService.addClassSchedule(schedule);
             loadClasses();
             clearFields();
+            ViewUtil.showInfo("Class Scheduled", "Class schedule added successfully.");
         } catch (Exception e) {
-            ViewUtil.showError("Save Failed", "Please check time format (HH:mm). " + e.getMessage());
+            ViewUtil.showError("Save Failed", e.getMessage());
         }
     }
 
     @FXML
     public void handleUpdateClass() {
-        if (selectedClass != null && courseComboBox.getValue() != null && subjectComboBox.getValue() != null && lecturerComboBox.getValue() != null && datePicker.getValue() != null) {
-            try {
-                LocalTime startTime = LocalTime.parse(startTimeField.getText().trim());
-                LocalTime endTime = LocalTime.parse(endTimeField.getText().trim());
-                if (!endTime.isAfter(startTime)) {
-                    ViewUtil.showWarning("Validation Error", "End time must be after start time.");
-                    return;
-                }
-                selectedClass.setCourse(courseComboBox.getValue());
-                selectedClass.setSubject(subjectComboBox.getValue());
-                selectedClass.setLecturer(lecturerComboBox.getValue());
-                selectedClass.setClassDate(datePicker.getValue());
-                selectedClass.setStartTime(startTime);
-                selectedClass.setEndTime(endTime);
-                classScheduleService.updateClassSchedule(selectedClass);
-                loadClasses();
-                clearFields();
-            } catch (Exception e) {
-                ViewUtil.showError("Update Failed", "Please check time format (HH:mm). " + e.getMessage());
+        if (selectedClass == null) {
+            ViewUtil.showWarning("Selection Required", "Please select a class schedule to update.");
+            return;
+        }
+        LocalTime[] times = validateAndParseScheduleForm();
+        if (times == null) {
+            return;
+        }
+        try {
+            selectedClass.setCourse(courseComboBox.getValue());
+            selectedClass.setSubject(subjectComboBox.getValue());
+            selectedClass.setLecturer(lecturerComboBox.getValue());
+            selectedClass.setClassDate(datePicker.getValue());
+            selectedClass.setStartTime(times[0]);
+            selectedClass.setEndTime(times[1]);
+            classScheduleService.updateClassSchedule(selectedClass);
+            loadClasses();
+            clearFields();
+            ViewUtil.showInfo("Class Updated", "Class schedule updated successfully.");
+        } catch (Exception e) {
+            ViewUtil.showError("Update Failed", e.getMessage());
+        }
+    }
+
+    private LocalTime[] validateAndParseScheduleForm() {
+        if (courseComboBox.getValue() == null || subjectComboBox.getValue() == null || lecturerComboBox.getValue() == null || datePicker.getValue() == null) {
+            ViewUtil.showWarning("Validation Error", "Course, subject, lecturer, and date are required.");
+            return null;
+        }
+        try {
+            LocalTime startTime = ValidationUtil.parseTime(startTimeField.getText());
+            LocalTime endTime = ValidationUtil.parseTime(endTimeField.getText());
+            if (!endTime.isAfter(startTime)) {
+                ViewUtil.showWarning("Validation Error", "End time must be after start time.");
+                return null;
             }
+            return new LocalTime[]{startTime, endTime};
+        } catch (DateTimeParseException e) {
+            ViewUtil.showWarning("Invalid Time Format", "Please enter times in HH:mm format (for example, 09:00 and 11:00).");
+            return null;
         }
     }
 

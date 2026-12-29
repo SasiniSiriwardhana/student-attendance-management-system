@@ -6,6 +6,7 @@ import com.sams.service.CourseService;
 import com.sams.service.StudentService;
 import com.sams.service.impl.CourseServiceImpl;
 import com.sams.service.impl.StudentServiceImpl;
+import com.sams.util.ValidationUtil;
 import com.sams.util.ViewUtil;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -77,8 +78,7 @@ public class StudentManagementController {
 
     @FXML
     public void handleAddStudent() {
-        if (regNoField.getText().isBlank() || nameField.getText().isBlank() || courseComboBox.getValue() == null) {
-            ViewUtil.showWarning("Validation Error", "Registration number, name, and course are required.");
+        if (!validateStudentForm()) {
             return;
         }
         try {
@@ -86,6 +86,7 @@ public class StudentManagementController {
             studentService.addStudent(student);
             loadStudents();
             clearFields();
+            ViewUtil.showInfo("Student Saved", "Student record added successfully.");
         } catch (Exception e) {
             ViewUtil.showError("Save Failed", e.getMessage());
         }
@@ -93,20 +94,42 @@ public class StudentManagementController {
 
     @FXML
     public void handleUpdateStudent() {
-        if (selectedStudent != null && courseComboBox.getValue() != null) {
-            try {
-                selectedStudent.setRegistrationNumber(regNoField.getText().trim());
-                selectedStudent.setName(nameField.getText().trim());
-                selectedStudent.setEmail(emailField.getText().trim());
-                selectedStudent.setPhone(phoneField.getText().trim());
-                selectedStudent.setCourse(courseComboBox.getValue());
-                studentService.updateStudent(selectedStudent);
-                loadStudents();
-                clearFields();
-            } catch (Exception e) {
-                ViewUtil.showError("Update Failed", e.getMessage());
-            }
+        if (selectedStudent == null) {
+            ViewUtil.showWarning("Selection Required", "Please select a student to update.");
+            return;
         }
+        if (!validateStudentForm()) {
+            return;
+        }
+        try {
+            selectedStudent.setRegistrationNumber(regNoField.getText().trim());
+            selectedStudent.setName(nameField.getText().trim());
+            selectedStudent.setEmail(emailField.getText().trim());
+            selectedStudent.setPhone(phoneField.getText().trim());
+            selectedStudent.setCourse(courseComboBox.getValue());
+            studentService.updateStudent(selectedStudent);
+            loadStudents();
+            clearFields();
+            ViewUtil.showInfo("Student Updated", "Student record updated successfully.");
+        } catch (Exception e) {
+            ViewUtil.showError("Update Failed", e.getMessage());
+        }
+    }
+
+    private boolean validateStudentForm() {
+        if (ValidationUtil.isBlank(regNoField.getText()) || ValidationUtil.isBlank(nameField.getText()) || courseComboBox.getValue() == null) {
+            ViewUtil.showWarning("Validation Error", "Registration number, name, and course are required.");
+            return false;
+        }
+        if (!ValidationUtil.isValidEmail(emailField.getText())) {
+            ViewUtil.showWarning("Validation Error", "Please enter a valid email address.");
+            return false;
+        }
+        if (!ValidationUtil.isValidPhone(phoneField.getText())) {
+            ViewUtil.showWarning("Validation Error", "Please enter a valid phone number.");
+            return false;
+        }
+        return true;
     }
 
     @FXML

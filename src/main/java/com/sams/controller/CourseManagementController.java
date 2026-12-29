@@ -3,6 +3,7 @@ package com.sams.controller;
 import com.sams.entity.Course;
 import com.sams.service.CourseService;
 import com.sams.service.impl.CourseServiceImpl;
+import com.sams.util.ValidationUtil;
 import com.sams.util.ViewUtil;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -53,8 +54,7 @@ public class CourseManagementController {
 
     @FXML
     public void handleAddCourse() {
-        if (codeField.getText().isBlank() || nameField.getText().isBlank()) {
-            ViewUtil.showWarning("Validation Error", "Course code and name are required.");
+        if (!validateCourseForm()) {
             return;
         }
         try {
@@ -62,6 +62,7 @@ public class CourseManagementController {
             courseService.addCourse(course);
             loadCourses();
             clearFields();
+            ViewUtil.showInfo("Course Saved", "Course added successfully.");
         } catch (Exception e) {
             ViewUtil.showError("Save Failed", e.getMessage());
         }
@@ -69,18 +70,32 @@ public class CourseManagementController {
 
     @FXML
     public void handleUpdateCourse() {
-        if (selectedCourse != null) {
-            try {
-                selectedCourse.setCourseCode(codeField.getText().trim());
-                selectedCourse.setCourseName(nameField.getText().trim());
-                selectedCourse.setDescription(descField.getText().trim());
-                courseService.updateCourse(selectedCourse);
-                loadCourses();
-                clearFields();
-            } catch (Exception e) {
-                ViewUtil.showError("Update Failed", e.getMessage());
-            }
+        if (selectedCourse == null) {
+            ViewUtil.showWarning("Selection Required", "Please select a course to update.");
+            return;
         }
+        if (!validateCourseForm()) {
+            return;
+        }
+        try {
+            selectedCourse.setCourseCode(codeField.getText().trim());
+            selectedCourse.setCourseName(nameField.getText().trim());
+            selectedCourse.setDescription(descField.getText().trim());
+            courseService.updateCourse(selectedCourse);
+            loadCourses();
+            clearFields();
+            ViewUtil.showInfo("Course Updated", "Course updated successfully.");
+        } catch (Exception e) {
+            ViewUtil.showError("Update Failed", e.getMessage());
+        }
+    }
+
+    private boolean validateCourseForm() {
+        if (ValidationUtil.isBlank(codeField.getText()) || ValidationUtil.isBlank(nameField.getText())) {
+            ViewUtil.showWarning("Validation Error", "Course code and name are required.");
+            return false;
+        }
+        return true;
     }
 
     @FXML
