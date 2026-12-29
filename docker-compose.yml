@@ -1,0 +1,21 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: sams-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${SAMS_DB_PASSWORD:-sams_dev_password}
+      MYSQL_DATABASE: sams_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - sams_mysql_data:/var/lib/mysql
+      - ./sams_schema.sql:/docker-entrypoint-initdb.d/01-sams_schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${SAMS_DB_PASSWORD:-sams_dev_password}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  sams_mysql_data:
