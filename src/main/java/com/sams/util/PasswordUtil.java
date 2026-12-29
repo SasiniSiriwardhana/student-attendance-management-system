@@ -2,6 +2,9 @@ package com.sams.util;
 
 import org.mindrot.jbcrypt.BCrypt;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+
 public class PasswordUtil {
     private static final int BCRYPT_ROUNDS = 10;
 
@@ -25,6 +28,8 @@ public class PasswordUtil {
         if (isHashed(storedPassword)) {
             return BCrypt.checkpw(plainPassword, storedPassword);
         }
-        return storedPassword.equals(plainPassword);
+        return MessageDigest.isEqual(
+                storedPassword.getBytes(StandardCharsets.UTF_8),
+                plainPassword.getBytes(StandardCharsets.UTF_8));
     }
 }
