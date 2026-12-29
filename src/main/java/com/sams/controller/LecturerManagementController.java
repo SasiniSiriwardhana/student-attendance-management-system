@@ -3,6 +3,7 @@ package com.sams.controller;
 import com.sams.entity.Lecturer;
 import com.sams.service.LecturerService;
 import com.sams.service.impl.LecturerServiceImpl;
+import com.sams.util.ViewUtil;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -57,32 +58,47 @@ public class LecturerManagementController {
 
     @FXML
     public void handleAddLecturer() {
-        if (empIdField.getText().isEmpty() || nameField.getText().isEmpty()) return;
-        Lecturer lecturer = new Lecturer(empIdField.getText(), nameField.getText(), emailField.getText(), phoneField.getText(), null);
-        lecturerService.addLecturer(lecturer);
-        loadLecturers();
-        clearFields();
+        if (empIdField.getText().isBlank() || nameField.getText().isBlank()) {
+            ViewUtil.showWarning("Validation Error", "Employee ID and name are required.");
+            return;
+        }
+        try {
+            Lecturer lecturer = new Lecturer(empIdField.getText().trim(), nameField.getText().trim(), emailField.getText().trim(), phoneField.getText().trim(), null);
+            lecturerService.addLecturer(lecturer);
+            loadLecturers();
+            clearFields();
+        } catch (Exception e) {
+            ViewUtil.showError("Save Failed", e.getMessage());
+        }
     }
 
     @FXML
     public void handleUpdateLecturer() {
         if (selectedLecturer != null) {
-            selectedLecturer.setEmployeeId(empIdField.getText());
-            selectedLecturer.setName(nameField.getText());
-            selectedLecturer.setEmail(emailField.getText());
-            selectedLecturer.setPhone(phoneField.getText());
-            lecturerService.updateLecturer(selectedLecturer);
-            loadLecturers();
-            clearFields();
+            try {
+                selectedLecturer.setEmployeeId(empIdField.getText().trim());
+                selectedLecturer.setName(nameField.getText().trim());
+                selectedLecturer.setEmail(emailField.getText().trim());
+                selectedLecturer.setPhone(phoneField.getText().trim());
+                lecturerService.updateLecturer(selectedLecturer);
+                loadLecturers();
+                clearFields();
+            } catch (Exception e) {
+                ViewUtil.showError("Update Failed", e.getMessage());
+            }
         }
     }
 
     @FXML
     public void handleDeleteLecturer() {
-        if (selectedLecturer != null) {
-            lecturerService.deleteLecturer(selectedLecturer.getLecturerId());
-            loadLecturers();
-            clearFields();
+        if (selectedLecturer != null && ViewUtil.confirmDelete("lecturer")) {
+            try {
+                lecturerService.deleteLecturer(selectedLecturer.getLecturerId());
+                loadLecturers();
+                clearFields();
+            } catch (Exception e) {
+                ViewUtil.showError("Delete Failed", e.getMessage());
+            }
         }
     }
 

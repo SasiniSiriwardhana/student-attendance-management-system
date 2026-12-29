@@ -12,6 +12,7 @@ import com.sams.service.impl.ClassScheduleServiceImpl;
 import com.sams.service.impl.CourseServiceImpl;
 import com.sams.service.impl.LecturerServiceImpl;
 import com.sams.service.impl.SubjectServiceImpl;
+import com.sams.util.ViewUtil;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -98,16 +99,23 @@ public class ClassManagementController {
 
     @FXML
     public void handleAddClass() {
-        if (courseComboBox.getValue() == null || subjectComboBox.getValue() == null || lecturerComboBox.getValue() == null || datePicker.getValue() == null) return;
+        if (courseComboBox.getValue() == null || subjectComboBox.getValue() == null || lecturerComboBox.getValue() == null || datePicker.getValue() == null) {
+            ViewUtil.showWarning("Validation Error", "Course, subject, lecturer, and date are required.");
+            return;
+        }
         try {
-            LocalTime startTime = LocalTime.parse(startTimeField.getText());
-            LocalTime endTime = LocalTime.parse(endTimeField.getText());
+            LocalTime startTime = LocalTime.parse(startTimeField.getText().trim());
+            LocalTime endTime = LocalTime.parse(endTimeField.getText().trim());
+            if (!endTime.isAfter(startTime)) {
+                ViewUtil.showWarning("Validation Error", "End time must be after start time.");
+                return;
+            }
             ClassSchedule schedule = new ClassSchedule(courseComboBox.getValue(), subjectComboBox.getValue(), lecturerComboBox.getValue(), datePicker.getValue(), startTime, endTime);
             classScheduleService.addClassSchedule(schedule);
             loadClasses();
             clearFields();
         } catch (Exception e) {
-            System.err.println("Time format must be HH:mm");
+            ViewUtil.showError("Save Failed", "Please check time format (HH:mm). " + e.getMessage());
         }
     }
 
@@ -115,27 +123,37 @@ public class ClassManagementController {
     public void handleUpdateClass() {
         if (selectedClass != null && courseComboBox.getValue() != null && subjectComboBox.getValue() != null && lecturerComboBox.getValue() != null && datePicker.getValue() != null) {
             try {
+                LocalTime startTime = LocalTime.parse(startTimeField.getText().trim());
+                LocalTime endTime = LocalTime.parse(endTimeField.getText().trim());
+                if (!endTime.isAfter(startTime)) {
+                    ViewUtil.showWarning("Validation Error", "End time must be after start time.");
+                    return;
+                }
                 selectedClass.setCourse(courseComboBox.getValue());
                 selectedClass.setSubject(subjectComboBox.getValue());
                 selectedClass.setLecturer(lecturerComboBox.getValue());
                 selectedClass.setClassDate(datePicker.getValue());
-                selectedClass.setStartTime(LocalTime.parse(startTimeField.getText()));
-                selectedClass.setEndTime(LocalTime.parse(endTimeField.getText()));
+                selectedClass.setStartTime(startTime);
+                selectedClass.setEndTime(endTime);
                 classScheduleService.updateClassSchedule(selectedClass);
                 loadClasses();
                 clearFields();
             } catch (Exception e) {
-                System.err.println("Time format must be HH:mm");
+                ViewUtil.showError("Update Failed", "Please check time format (HH:mm). " + e.getMessage());
             }
         }
     }
 
     @FXML
     public void handleDeleteClass() {
-        if (selectedClass != null) {
-            classScheduleService.deleteClassSchedule(selectedClass.getClassId());
-            loadClasses();
-            clearFields();
+        if (selectedClass != null && ViewUtil.confirmDelete("class schedule")) {
+            try {
+                classScheduleService.deleteClassSchedule(selectedClass.getClassId());
+                loadClasses();
+                clearFields();
+            } catch (Exception e) {
+                ViewUtil.showError("Delete Failed", e.getMessage());
+            }
         }
     }
 

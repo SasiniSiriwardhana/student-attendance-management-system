@@ -6,6 +6,7 @@ import com.sams.service.CourseService;
 import com.sams.service.StudentService;
 import com.sams.service.impl.CourseServiceImpl;
 import com.sams.service.impl.StudentServiceImpl;
+import com.sams.util.ViewUtil;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -76,33 +77,48 @@ public class StudentManagementController {
 
     @FXML
     public void handleAddStudent() {
-        if (regNoField.getText().isEmpty() || nameField.getText().isEmpty() || courseComboBox.getValue() == null) return;
-        Student student = new Student(regNoField.getText(), nameField.getText(), emailField.getText(), phoneField.getText(), courseComboBox.getValue());
-        studentService.addStudent(student);
-        loadStudents();
-        clearFields();
+        if (regNoField.getText().isBlank() || nameField.getText().isBlank() || courseComboBox.getValue() == null) {
+            ViewUtil.showWarning("Validation Error", "Registration number, name, and course are required.");
+            return;
+        }
+        try {
+            Student student = new Student(regNoField.getText().trim(), nameField.getText().trim(), emailField.getText().trim(), phoneField.getText().trim(), courseComboBox.getValue());
+            studentService.addStudent(student);
+            loadStudents();
+            clearFields();
+        } catch (Exception e) {
+            ViewUtil.showError("Save Failed", e.getMessage());
+        }
     }
 
     @FXML
     public void handleUpdateStudent() {
         if (selectedStudent != null && courseComboBox.getValue() != null) {
-            selectedStudent.setRegistrationNumber(regNoField.getText());
-            selectedStudent.setName(nameField.getText());
-            selectedStudent.setEmail(emailField.getText());
-            selectedStudent.setPhone(phoneField.getText());
-            selectedStudent.setCourse(courseComboBox.getValue());
-            studentService.updateStudent(selectedStudent);
-            loadStudents();
-            clearFields();
+            try {
+                selectedStudent.setRegistrationNumber(regNoField.getText().trim());
+                selectedStudent.setName(nameField.getText().trim());
+                selectedStudent.setEmail(emailField.getText().trim());
+                selectedStudent.setPhone(phoneField.getText().trim());
+                selectedStudent.setCourse(courseComboBox.getValue());
+                studentService.updateStudent(selectedStudent);
+                loadStudents();
+                clearFields();
+            } catch (Exception e) {
+                ViewUtil.showError("Update Failed", e.getMessage());
+            }
         }
     }
 
     @FXML
     public void handleDeleteStudent() {
-        if (selectedStudent != null) {
-            studentService.deleteStudent(selectedStudent.getStudentId());
-            loadStudents();
-            clearFields();
+        if (selectedStudent != null && ViewUtil.confirmDelete("student")) {
+            try {
+                studentService.deleteStudent(selectedStudent.getStudentId());
+                loadStudents();
+                clearFields();
+            } catch (Exception e) {
+                ViewUtil.showError("Delete Failed", e.getMessage());
+            }
         }
     }
 

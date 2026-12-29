@@ -3,6 +3,7 @@ package com.sams.controller;
 import com.sams.entity.Course;
 import com.sams.service.CourseService;
 import com.sams.service.impl.CourseServiceImpl;
+import com.sams.util.ViewUtil;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -52,31 +53,46 @@ public class CourseManagementController {
 
     @FXML
     public void handleAddCourse() {
-        if (codeField.getText().isEmpty() || nameField.getText().isEmpty()) return;
-        Course course = new Course(codeField.getText(), nameField.getText(), descField.getText());
-        courseService.addCourse(course);
-        loadCourses();
-        clearFields();
+        if (codeField.getText().isBlank() || nameField.getText().isBlank()) {
+            ViewUtil.showWarning("Validation Error", "Course code and name are required.");
+            return;
+        }
+        try {
+            Course course = new Course(codeField.getText().trim(), nameField.getText().trim(), descField.getText().trim());
+            courseService.addCourse(course);
+            loadCourses();
+            clearFields();
+        } catch (Exception e) {
+            ViewUtil.showError("Save Failed", e.getMessage());
+        }
     }
 
     @FXML
     public void handleUpdateCourse() {
         if (selectedCourse != null) {
-            selectedCourse.setCourseCode(codeField.getText());
-            selectedCourse.setCourseName(nameField.getText());
-            selectedCourse.setDescription(descField.getText());
-            courseService.updateCourse(selectedCourse);
-            loadCourses();
-            clearFields();
+            try {
+                selectedCourse.setCourseCode(codeField.getText().trim());
+                selectedCourse.setCourseName(nameField.getText().trim());
+                selectedCourse.setDescription(descField.getText().trim());
+                courseService.updateCourse(selectedCourse);
+                loadCourses();
+                clearFields();
+            } catch (Exception e) {
+                ViewUtil.showError("Update Failed", e.getMessage());
+            }
         }
     }
 
     @FXML
     public void handleDeleteCourse() {
-        if (selectedCourse != null) {
-            courseService.deleteCourse(selectedCourse.getCourseId());
-            loadCourses();
-            clearFields();
+        if (selectedCourse != null && ViewUtil.confirmDelete("course")) {
+            try {
+                courseService.deleteCourse(selectedCourse.getCourseId());
+                loadCourses();
+                clearFields();
+            } catch (Exception e) {
+                ViewUtil.showError("Delete Failed", e.getMessage());
+            }
         }
     }
 
