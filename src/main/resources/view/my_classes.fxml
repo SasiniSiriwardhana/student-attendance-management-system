@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.sams.controller.MyClassesController" spacing="15">
+    <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <VBox spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="My Classes" styleClass="page-title"/>
+            <Label fx:id="lecturerInfoLabel" styleClass="muted-text"/>
+        </VBox>
+        <Button text="Refresh" onAction="#handleRefresh"/>
+    </HBox>
+
+    <TableView fx:id="myClassesTable" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colCourse" text="Course" prefWidth="240"/>
+            <TableColumn fx:id="colSubject" text="Subject" prefWidth="240"/>
+            <TableColumn fx:id="colDate" text="Date" prefWidth="120"/>
+            <TableColumn fx:id="colStartTime" text="Start Time" prefWidth="100"/>
+            <TableColumn fx:id="colEndTime" text="End Time" prefWidth="100"/>
+        </columns>
+    </TableView>
+</VBox>
