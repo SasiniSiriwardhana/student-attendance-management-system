@@ -7,7 +7,11 @@ import org.hibernate.Session;
 import org.hibernate.Transaction;
 import org.hibernate.query.Query;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class AttendanceDAOImpl extends GenericDAOImpl<Attendance, Integer> implements AttendanceDAO {
     public AttendanceDAOImpl() {
@@ -39,16 +43,32 @@ public class AttendanceDAOImpl extends GenericDAOImpl<Attendance, Integer> imple
 
     @Override
     public void saveOrUpdateBatch(List<Attendance> records) {
+        if (records == null || records.isEmpty()) {
+            return;
+        }
+        Set<Integer> classIds = records.stream()
+                .map(att -> att.getClassSchedule().getClassId())
+                .collect(Collectors.toSet());
+
         Transaction transaction = null;
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             transaction = session.beginTransaction();
+
+            List<Attendance> existingRecords = session.createQuery(
+                    "FROM Attendance a WHERE a.classSchedule.classId IN :classIds",
+                    Attendance.class)
+                    .setParameter("classIds", classIds)
+                    .list();
+
+            Map<String, Attendance> existingByKey = new HashMap<>();
+            for (Attendance existing : existingRecords) {
+                String key = existing.getClassSchedule().getClassId() + ":" + existing.getStudent().getStudentId();
+                existingByKey.put(key, existing);
+            }
+
             for (Attendance att : records) {
-                Attendance existing = session.createQuery(
-                        "FROM Attendance a WHERE a.classSchedule.classId = :classId AND a.student.studentId = :studentId",
-                        Attendance.class)
-                        .setParameter("classId", att.getClassSchedule().getClassId())
-                        .setParameter("studentId", att.getStudent().getStudentId())
-                        .uniqueResult();
+                String key = att.getClassSchedule().getClassId() + ":" + att.getStudent().getStudentId();
+                Attendance existing = existingByKey.get(key);
                 if (existing != null) {
                     existing.setStatus(att.getStatus());
                     existing.setRemarks(att.getRemarks());
