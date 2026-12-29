@@ -10,9 +10,14 @@ import javafx.stage.Stage;
 import java.io.IOException;
 import java.net.URL;
 import java.util.Optional;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class ViewUtil {
+    private static final Logger LOGGER = Logger.getLogger(ViewUtil.class.getName());
     private static final String STYLESHEET_PATH = "/css/styles.css";
+
+    private ViewUtil() {}
 
     public static void applyStylesheet(Scene scene) {
         URL cssUrl = ViewUtil.class.getResource(STYLESHEET_PATH);
@@ -22,14 +27,21 @@ public class ViewUtil {
     }
 
     public static void switchScene(Stage stage, String fxmlPath, String title) {
+        URL resource = ViewUtil.class.getResource(fxmlPath);
+        if (resource == null) {
+            LOGGER.log(Level.SEVERE, "FXML resource not found: {0}", fxmlPath);
+            showError("Navigation Error", "View resource not found: " + fxmlPath);
+            return;
+        }
         try {
-            FXMLLoader loader = new FXMLLoader(ViewUtil.class.getResource(fxmlPath));
+            FXMLLoader loader = new FXMLLoader(resource);
             Parent root = loader.load();
             Scene scene = new Scene(root, 1024, 768);
             applyStylesheet(scene);
             stage.setTitle(title);
             stage.setScene(scene);
         } catch (IOException e) {
+            LOGGER.log(Level.SEVERE, "Failed to load view: " + fxmlPath, e);
             showError("Navigation Error", "Could not open view: " + fxmlPath);
         }
     }
