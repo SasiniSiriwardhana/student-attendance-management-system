@@ -2,6 +2,7 @@ package com.sams.controller;
 
 import com.sams.entity.Attendance;
 import com.sams.entity.ClassSchedule;
+import com.sams.entity.Lecturer;
 import com.sams.entity.Student;
 import com.sams.service.AttendanceService;
 import com.sams.service.ClassScheduleService;
@@ -9,6 +10,8 @@ import com.sams.service.StudentService;
 import com.sams.service.impl.AttendanceServiceImpl;
 import com.sams.service.impl.ClassScheduleServiceImpl;
 import com.sams.service.impl.StudentServiceImpl;
+import com.sams.util.UserSession;
+import com.sams.util.ViewUtil;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -17,7 +20,11 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.ComboBoxTableCell;
 import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.util.StringConverter;
+
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 public class MarkAttendanceController {
@@ -33,14 +40,17 @@ public class MarkAttendanceController {
     private final StudentService studentService = new StudentServiceImpl();
     private final AttendanceService attendanceService = new AttendanceServiceImpl();
 
-    private ObservableList<AttendanceRow> attendanceList = FXCollections.observableArrayList();
+    private final ObservableList<AttendanceRow> attendanceList = FXCollections.observableArrayList();
 
     public static class AttendanceRow {
-        public Student student;
-        public SimpleStringProperty status = new SimpleStringProperty("PRESENT");
-        public SimpleStringProperty remarks = new SimpleStringProperty("");
+        public final Student student;
+        public final SimpleStringProperty status = new SimpleStringProperty("PRESENT");
+        public final SimpleStringProperty remarks = new SimpleStringProperty("");
 
-        public AttendanceRow(Student student) { this.student = student; }
+        public AttendanceRow(Student student) {
+            this.student = student;
+        }
+
         public String getStatus() { return status.get(); }
         public void setStatus(String s) { status.set(s); }
         public SimpleStringProperty statusProperty() { return status; }
@@ -55,20 +65,26 @@ public class MarkAttendanceController {
         attendanceTable.setEditable(true);
         colRegNo.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().student.getRegistrationNumber()));
         colName.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().student.getName()));
-        
+
         colStatus.setCellValueFactory(cellData -> cellData.getValue().statusProperty());
         colStatus.setCellFactory(ComboBoxTableCell.forTableColumn("PRESENT", "ABSENT", "LATE", "EXCUSED"));
-        
+
         colRemarks.setCellValueFactory(cellData -> cellData.getValue().remarksProperty());
         colRemarks.setCellFactory(TextFieldTableCell.forTableColumn());
 
-        classComboBox.setItems(FXCollections.observableArrayList(classScheduleService.getAllClassSchedules()));
-        classComboBox.setConverter(new StringConverter<ClassSchedule>() {
+        Lecturer currentLecturer = UserSession.getCurrentLecturer();
+        List<ClassSchedule> schedules = (currentLecturer != null)
+                ? classScheduleService.getClassSchedulesByLecturerId(currentLecturer.getLecturerId())
+                : classScheduleService.getAllClassSchedules();
+
+        classComboBox.setItems(FXCollections.observableArrayList(schedules));
+        classComboBox.setConverter(new StringConverter<>() {
             @Override
             public String toString(ClassSchedule cs) {
                 if (cs == null) return "";
                 return cs.getCourse().getCourseCode() + " - " + cs.getSubject().getSubjectName() + " (" + cs.getClassDate() + ")";
             }
+
             @Override
             public ClassSchedule fromString(String string) { return null; }
         });
@@ -77,36 +93,55 @@ public class MarkAttendanceController {
     @FXML
     public void loadStudentsForClass() {
         ClassSchedule selectedClass = classComboBox.getValue();
-        if (selectedClass != null) {
-            List<Student> allStudents = studentService.getAllStudents();
-            List<Student> classStudents = allStudents.stream()
+        if (selectedClass == null) {
+            ViewUtil.showWarning("Selection Required", "Please select a class first.");
+            return;
+        }
+
+        List<Student> allStudents = studentService.getAllStudents();
+        List<Student> classStudents = allStudents.stream()
                 .filter(s -> s.getCourse().getCourseId().equals(selectedClass.getCourse().getCourseId()))
                 .collect(Collectors.toList());
 
-            attendanceList.clear();
-            for (Student s : classStudents) {
-                attendanceList.add(new AttendanceRow(s));
-            }
-            attendanceTable.setItems(attendanceList);
+        List<Attendance> existingRecords = attendanceService.getAttendanceByClassId(selectedClass.getClassId());
+        Map<Integer, Attendance> existingByStudentId = new HashMap<>();
+        for (Attendance att : existingRecords) {
+            existingByStudentId.put(att.getStudent().getStudentId(), att);
         }
+
+        attendanceList.clear();
+        for (Student s : classStudents) {
+            AttendanceRow row = new AttendanceRow(s);
+            Attendance existing = existingByStudentId.get(s.getStudentId());
+            if (existing != null) {
+                row.setStatus(existing.getStatus());
+                row.setRemarks(existing.getRemarks() != null ? existing.getRemarks() : "");
+            }
+            attendanceList.add(row);
+        }
+        attendanceTable.setItems(attendanceList);
     }
 
     @FXML
     public void handleSaveAttendance() {
         ClassSchedule selectedClass = classComboBox.getValue();
         if (selectedClass == null || attendanceList.isEmpty()) {
+            ViewUtil.showWarning("Nothing to Save", "Please select a class and load students first.");
             return;
         }
 
+        List<Attendance> records = new ArrayList<>();
         for (AttendanceRow row : attendanceList) {
-            Attendance att = new Attendance(selectedClass, row.student, row.getStatus(), row.getRemarks());
-            attendanceService.addAttendance(att);
+            records.add(new Attendance(selectedClass, row.student, row.getStatus(), row.getRemarks()));
         }
-        
-        Alert alert = new Alert(Alert.AlertType.INFORMATION, "Attendance marked successfully!", ButtonType.OK);
-        alert.show();
-        
-        attendanceList.clear();
-        classComboBox.setValue(null);
+
+        try {
+            attendanceService.saveOrUpdateBatch(records);
+            ViewUtil.showInfo("Success", "Attendance saved successfully!");
+            attendanceList.clear();
+            classComboBox.setValue(null);
+        } catch (Exception e) {
+            ViewUtil.showError("Database Error", "Could not save attendance: " + e.getMessage());
+        }
     }
 }
