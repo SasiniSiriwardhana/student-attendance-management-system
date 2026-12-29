@@ -6,32 +6,32 @@
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="com.sams.controller.ClassManagementController" spacing="15">
     <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
     
-    <Label text="Class Schedule Management" style="-fx-font-size: 24px; -fx-font-weight: bold;"/>
+    <Label text="Class Schedule Management" styleClass="page-title"/>
     
     <GridPane hgap="10" vgap="10">
         <Label text="Course:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
-        <ComboBox fx:id="courseComboBox" GridPane.columnIndex="1" GridPane.rowIndex="0" prefWidth="200"/>
+        <ComboBox fx:id="courseComboBox" promptText="Select course" GridPane.columnIndex="1" GridPane.rowIndex="0" prefWidth="200"/>
         
         <Label text="Subject:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
-        <ComboBox fx:id="subjectComboBox" GridPane.columnIndex="1" GridPane.rowIndex="1" prefWidth="200"/>
+        <ComboBox fx:id="subjectComboBox" promptText="Select subject" GridPane.columnIndex="1" GridPane.rowIndex="1" prefWidth="200"/>
         
         <Label text="Lecturer:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
-        <ComboBox fx:id="lecturerComboBox" GridPane.columnIndex="1" GridPane.rowIndex="2" prefWidth="200"/>
+        <ComboBox fx:id="lecturerComboBox" promptText="Select lecturer" GridPane.columnIndex="1" GridPane.rowIndex="2" prefWidth="200"/>
 
         <Label text="Date:" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
         <DatePicker fx:id="datePicker" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
 
         <Label text="Start Time (HH:mm):" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
-        <TextField fx:id="startTimeField" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+        <TextField fx:id="startTimeField" promptText="09:00" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
 
         <Label text="End Time (HH:mm):" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
-        <TextField fx:id="endTimeField" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+        <TextField fx:id="endTimeField" promptText="11:00" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
     </GridPane>
     
     <HBox spacing="10">
-        <Button text="Schedule Class" onAction="#handleAddClass"/>
+        <Button text="Schedule Class" onAction="#handleAddClass" styleClass="primary-button"/>
         <Button text="Update Class" onAction="#handleUpdateClass"/>
-        <Button text="Delete Class" onAction="#handleDeleteClass"/>
+        <Button text="Delete Class" onAction="#handleDeleteClass" styleClass="danger-button"/>
         <Button text="Clear" onAction="#clearFields"/>
     </HBox>
     

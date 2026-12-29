@@ -6,12 +6,14 @@
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="com.sams.controller.MarkAttendanceController" spacing="15">
     <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
     
-    <Label text="Mark Attendance" style="-fx-font-size: 24px; -fx-font-weight: bold;"/>
+    <Label text="Mark Attendance" styleClass="page-title"/>
     
     <HBox spacing="10" alignment="CENTER_LEFT">
         <Label text="Select Class:"/>
-        <ComboBox fx:id="classComboBox" prefWidth="300"/>
+        <ComboBox fx:id="classComboBox" prefWidth="300" promptText="Choose a scheduled class"/>
         <Button text="Load Students" onAction="#loadStudentsForClass"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Mark All Present" onAction="#handleMarkAllPresent"/>
     </HBox>
     
     <TableView fx:id="attendanceTable" VBox.vgrow="ALWAYS">
@@ -24,6 +26,6 @@
     </TableView>
 
     <HBox spacing="10" alignment="CENTER_RIGHT">
-        <Button text="Save Attendance" onAction="#handleSaveAttendance" style="-fx-font-weight: bold;"/>
+        <Button text="Save Attendance" onAction="#handleSaveAttendance" styleClass="primary-button"/>
     </HBox>
 </VBox>

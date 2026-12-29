@@ -6,26 +6,26 @@
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="com.sams.controller.LecturerManagementController" spacing="15">
     <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
     
-    <Label text="Manage Lecturers" style="-fx-font-size: 24px; -fx-font-weight: bold;"/>
+    <Label text="Manage Lecturers" styleClass="page-title"/>
     
     <GridPane hgap="10" vgap="10">
         <Label text="Employee ID:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
-        <TextField fx:id="empIdField" GridPane.columnIndex="1" GridPane.rowIndex="0" prefWidth="200"/>
+        <TextField fx:id="empIdField" promptText="e.g. EMP001" GridPane.columnIndex="1" GridPane.rowIndex="0" prefWidth="200"/>
         
         <Label text="Name:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
-        <TextField fx:id="nameField" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+        <TextField fx:id="nameField" promptText="Full name" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
         
         <Label text="Email:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
-        <TextField fx:id="emailField" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+        <TextField fx:id="emailField" promptText="name@university.ac.lk" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
 
         <Label text="Phone:" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
-        <TextField fx:id="phoneField" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+        <TextField fx:id="phoneField" promptText="e.g. 0111234567" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
     </GridPane>
     
     <HBox spacing="10">
-        <Button text="Add Lecturer" onAction="#handleAddLecturer"/>
+        <Button text="Add Lecturer" onAction="#handleAddLecturer" styleClass="primary-button"/>
         <Button text="Update Lecturer" onAction="#handleUpdateLecturer"/>
-        <Button text="Delete Lecturer" onAction="#handleDeleteLecturer"/>
+        <Button text="Delete Lecturer" onAction="#handleDeleteLecturer" styleClass="danger-button"/>
         <Button text="Clear" onAction="#clearFields"/>
     </HBox>
     

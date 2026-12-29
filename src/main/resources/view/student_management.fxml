@@ -6,29 +6,29 @@
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="com.sams.controller.StudentManagementController" spacing="15">
     <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
     
-    <Label text="Manage Students" style="-fx-font-size: 24px; -fx-font-weight: bold;"/>
+    <Label text="Manage Students" styleClass="page-title"/>
     
     <GridPane hgap="10" vgap="10">
         <Label text="Registration No:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
-        <TextField fx:id="regNoField" GridPane.columnIndex="1" GridPane.rowIndex="0" prefWidth="200"/>
+        <TextField fx:id="regNoField" promptText="e.g. CS2024001" GridPane.columnIndex="1" GridPane.rowIndex="0" prefWidth="200"/>
         
         <Label text="Name:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
-        <TextField fx:id="nameField" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+        <TextField fx:id="nameField" promptText="Full name" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
         
         <Label text="Email:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
-        <TextField fx:id="emailField" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+        <TextField fx:id="emailField" promptText="student@university.ac.lk" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
 
         <Label text="Phone:" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
-        <TextField fx:id="phoneField" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+        <TextField fx:id="phoneField" promptText="e.g. 0771234567" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
 
         <Label text="Course:" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
-        <ComboBox fx:id="courseComboBox" GridPane.columnIndex="1" GridPane.rowIndex="4" prefWidth="200"/>
+        <ComboBox fx:id="courseComboBox" promptText="Select course" GridPane.columnIndex="1" GridPane.rowIndex="4" prefWidth="200"/>
     </GridPane>
     
     <HBox spacing="10">
-        <Button text="Add Student" onAction="#handleAddStudent"/>
+        <Button text="Add Student" onAction="#handleAddStudent" styleClass="primary-button"/>
         <Button text="Update Student" onAction="#handleUpdateStudent"/>
-        <Button text="Delete Student" onAction="#handleDeleteStudent"/>
+        <Button text="Delete Student" onAction="#handleDeleteStudent" styleClass="danger-button"/>
         <Button text="Clear" onAction="#clearFields"/>
     </HBox>
     

@@ -9,9 +9,9 @@
     <VBox alignment="CENTER" spacing="14" maxWidth="340" maxHeight="320" styleClass="login-card">
         <Label text="SAMS" styleClass="page-title"/>
         <Label text="Student Attendance Management System" styleClass="muted-text"/>
-        <TextField fx:id="usernameField" promptText="Username"/>
-        <PasswordField fx:id="passwordField" promptText="Password"/>
-        <Button text="Login" onAction="#handleLogin" prefWidth="280" styleClass="primary-button"/>
+        <TextField fx:id="usernameField" promptText="Username" accessibleText="Username"/>
+        <PasswordField fx:id="passwordField" promptText="Password" accessibleText="Password"/>
+        <Button text="Login" onAction="#handleLogin" defaultButton="true" prefWidth="280" styleClass="primary-button"/>
         <Label fx:id="errorLabel" textFill="#dc2626" visible="false"/>
     </VBox>
 </StackPane>
