@@ -3,7 +3,11 @@ package com.sams.util;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 public class HibernateUtil {
+    private static final Logger LOGGER = Logger.getLogger(HibernateUtil.class.getName());
     private static final SessionFactory sessionFactory;
 
     static {
@@ -25,12 +29,20 @@ public class HibernateUtil {
 
             sessionFactory = configuration.buildSessionFactory();
         } catch (Throwable ex) {
-            System.err.println("Initial SessionFactory creation failed." + ex);
+            LOGGER.log(Level.SEVERE, "Initial SessionFactory creation failed.", ex);
             throw new ExceptionInInitializerError(ex);
         }
     }
 
+    private HibernateUtil() {}
+
     public static SessionFactory getSessionFactory() {
         return sessionFactory;
+    }
+
+    public static void shutdown() {
+        if (sessionFactory != null && !sessionFactory.isClosed()) {
+            sessionFactory.close();
+        }
     }
 }
