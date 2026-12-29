@@ -7,7 +7,15 @@ import com.sams.service.LecturerService;
 import java.util.List;
 
 public class LecturerServiceImpl implements LecturerService {
-    private final LecturerDAO lecturerDAO = new LecturerDAOImpl();
+    private final LecturerDAO lecturerDAO;
+
+    public LecturerServiceImpl() {
+        this(new LecturerDAOImpl());
+    }
+
+    public LecturerServiceImpl(LecturerDAO lecturerDAO) {
+        this.lecturerDAO = lecturerDAO;
+    }
 
     @Override public void addLecturer(Lecturer lecturer) { lecturerDAO.save(lecturer); }
     @Override public void updateLecturer(Lecturer lecturer) { lecturerDAO.update(lecturer); }

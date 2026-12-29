@@ -7,7 +7,15 @@ import com.sams.util.PasswordUtil;
 import java.util.List;
 
 public class UserServiceImpl implements UserService {
-    private final UserDAO userDAO = new UserDAOImpl();
+    private final UserDAO userDAO;
+
+    public UserServiceImpl() {
+        this(new UserDAOImpl());
+    }
+
+    public UserServiceImpl(UserDAO userDAO) {
+        this.userDAO = userDAO;
+    }
 
     @Override
     public User authenticate(String username, String password) {

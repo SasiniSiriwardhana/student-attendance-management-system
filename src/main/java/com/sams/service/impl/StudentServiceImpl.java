@@ -6,7 +6,15 @@ import com.sams.service.StudentService;
 import java.util.List;
 
 public class StudentServiceImpl implements StudentService {
-    private final StudentDAO studentDAO = new StudentDAOImpl();
+    private final StudentDAO studentDAO;
+
+    public StudentServiceImpl() {
+        this(new StudentDAOImpl());
+    }
+
+    public StudentServiceImpl(StudentDAO studentDAO) {
+        this.studentDAO = studentDAO;
+    }
     
     @Override public void addStudent(Student student) { studentDAO.save(student); }
     @Override public void updateStudent(Student student) { studentDAO.update(student); }

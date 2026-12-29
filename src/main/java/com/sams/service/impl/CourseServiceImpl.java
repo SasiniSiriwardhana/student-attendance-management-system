@@ -6,7 +6,15 @@ import com.sams.service.CourseService;
 import java.util.List;
 
 public class CourseServiceImpl implements CourseService {
-    private final CourseDAO courseDAO = new CourseDAOImpl();
+    private final CourseDAO courseDAO;
+
+    public CourseServiceImpl() {
+        this(new CourseDAOImpl());
+    }
+
+    public CourseServiceImpl(CourseDAO courseDAO) {
+        this.courseDAO = courseDAO;
+    }
     
     @Override public void addCourse(Course course) { courseDAO.save(course); }
     @Override public void updateCourse(Course course) { courseDAO.update(course); }

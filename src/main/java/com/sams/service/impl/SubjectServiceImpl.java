@@ -6,7 +6,15 @@ import com.sams.service.SubjectService;
 import java.util.List;
 
 public class SubjectServiceImpl implements SubjectService {
-    private final SubjectDAO subjectDAO = new SubjectDAOImpl();
+    private final SubjectDAO subjectDAO;
+
+    public SubjectServiceImpl() {
+        this(new SubjectDAOImpl());
+    }
+
+    public SubjectServiceImpl(SubjectDAO subjectDAO) {
+        this.subjectDAO = subjectDAO;
+    }
     
     @Override public void addSubject(Subject subject) { subjectDAO.save(subject); }
     @Override public void updateSubject(Subject subject) { subjectDAO.update(subject); }

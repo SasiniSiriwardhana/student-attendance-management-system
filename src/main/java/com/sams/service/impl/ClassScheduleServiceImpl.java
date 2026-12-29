@@ -7,7 +7,15 @@ import com.sams.service.ClassScheduleService;
 import java.util.List;
 
 public class ClassScheduleServiceImpl implements ClassScheduleService {
-    private final ClassScheduleDAO classScheduleDAO = new ClassScheduleDAOImpl();
+    private final ClassScheduleDAO classScheduleDAO;
+
+    public ClassScheduleServiceImpl() {
+        this(new ClassScheduleDAOImpl());
+    }
+
+    public ClassScheduleServiceImpl(ClassScheduleDAO classScheduleDAO) {
+        this.classScheduleDAO = classScheduleDAO;
+    }
 
     @Override public void addClassSchedule(ClassSchedule classSchedule) { classScheduleDAO.save(classSchedule); }
     @Override public void updateClassSchedule(ClassSchedule classSchedule) { classScheduleDAO.update(classSchedule); }
