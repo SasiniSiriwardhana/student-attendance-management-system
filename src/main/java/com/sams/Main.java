@@ -1,5 +1,6 @@
 package com.sams;
 
+import com.sams.util.ViewUtil;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -16,6 +17,7 @@ public class Main extends Application {
         primaryStage = stage;
         FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("/view/login.fxml"));
         Scene scene = new Scene(fxmlLoader.load(), 800, 600);
+        ViewUtil.applyStylesheet(scene);
         stage.setTitle("Student Attendance Management System (SAMS)");
         stage.setScene(scene);
         stage.show();
