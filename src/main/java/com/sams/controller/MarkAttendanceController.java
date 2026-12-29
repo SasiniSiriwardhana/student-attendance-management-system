@@ -120,6 +120,21 @@ public class MarkAttendanceController {
             attendanceList.add(row);
         }
         attendanceTable.setItems(attendanceList);
+        if (classStudents.isEmpty()) {
+            ViewUtil.showInfo("No Students Found", "There are no students enrolled in the selected course.");
+        }
+    }
+
+    @FXML
+    public void handleMarkAllPresent() {
+        if (attendanceList.isEmpty()) {
+            ViewUtil.showWarning("No Students Loaded", "Please select a class and load students first.");
+            return;
+        }
+        for (AttendanceRow row : attendanceList) {
+            row.setStatus("PRESENT");
+        }
+        attendanceTable.refresh();
     }
 
     @FXML

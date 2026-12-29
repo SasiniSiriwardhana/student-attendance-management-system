@@ -10,6 +10,7 @@ import com.sams.service.impl.AttendanceServiceImpl;
 import com.sams.service.impl.CourseServiceImpl;
 import com.sams.service.impl.StudentServiceImpl;
 import com.sams.util.CsvExportUtil;
+import com.sams.util.ValidationUtil;
 import com.sams.util.ViewUtil;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -86,8 +87,14 @@ public class AttendanceReportsController {
             summaryLabel.getStyleClass().remove("low-attendance-warning");
             return;
         }
+        long present = records.stream().filter(a -> "PRESENT".equalsIgnoreCase(a.getStatus())).count();
+        long late = records.stream().filter(a -> "LATE".equalsIgnoreCase(a.getStatus())).count();
+        long excused = records.stream().filter(a -> "EXCUSED".equalsIgnoreCase(a.getStatus())).count();
+        long absent = records.stream().filter(a -> "ABSENT".equalsIgnoreCase(a.getStatus())).count();
         double percentage = attendanceService.calculateAttendancePercentage(records);
-        String text = String.format("Total Records: %d  |  Attendance Rate: %.1f%%", records.size(), percentage);
+        String text = String.format(
+                "Total: %d  |  Present: %d  |  Late: %d  |  Excused: %d  |  Absent: %d  |  Rate: %.1f%%",
+                records.size(), present, late, excused, absent, percentage);
         if (percentage < LOW_ATTENDANCE_THRESHOLD) {
             text += "  |  Warning: Below 80% threshold";
             if (!summaryLabel.getStyleClass().contains("low-attendance-warning")) {
@@ -106,7 +113,7 @@ public class AttendanceReportsController {
         LocalDate fromDate = fromDatePicker.getValue();
         LocalDate toDate = toDatePicker.getValue();
 
-        if (fromDate != null && toDate != null && fromDate.isAfter(toDate)) {
+        if (!ValidationUtil.isValidDateRange(fromDate, toDate)) {
             ViewUtil.showWarning("Invalid Date Range", "The 'From' date cannot be after the 'To' date.");
             return;
         }
