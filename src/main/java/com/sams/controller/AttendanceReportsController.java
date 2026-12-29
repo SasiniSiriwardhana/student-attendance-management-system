@@ -9,19 +9,30 @@ import com.sams.service.StudentService;
 import com.sams.service.impl.AttendanceServiceImpl;
 import com.sams.service.impl.CourseServiceImpl;
 import com.sams.service.impl.StudentServiceImpl;
+import com.sams.util.CsvExportUtil;
+import com.sams.util.ViewUtil;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.stage.FileChooser;
 import javafx.util.StringConverter;
+
+import java.io.File;
+import java.io.IOException;
+import java.time.LocalDate;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class AttendanceReportsController {
 
+    private static final double LOW_ATTENDANCE_THRESHOLD = 80.0;
+
     @FXML private ComboBox<Student> studentComboBox;
     @FXML private ComboBox<Course> courseComboBox;
+    @FXML private DatePicker fromDatePicker;
+    @FXML private DatePicker toDatePicker;
+    @FXML private Label summaryLabel;
 
     @FXML private TableView<Attendance> reportTable;
     @FXML private TableColumn<Attendance, String> colDate;
@@ -35,7 +46,7 @@ public class AttendanceReportsController {
     private final StudentService studentService = new StudentServiceImpl();
     private final CourseService courseService = new CourseServiceImpl();
 
-    private ObservableList<Attendance> reportList = FXCollections.observableArrayList();
+    private final ObservableList<Attendance> reportList = FXCollections.observableArrayList();
 
     @FXML
     public void initialize() {
@@ -44,16 +55,17 @@ public class AttendanceReportsController {
         colSubject.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getClassSchedule().getSubject().getSubjectName()));
         colStudent.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getStudent().getName()));
         colStatus.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getStatus()));
-        colRemarks.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getRemarks()));
+        colRemarks.setCellValueFactory(cellData -> new SimpleStringProperty(
+                cellData.getValue().getRemarks() != null ? cellData.getValue().getRemarks() : ""));
 
         studentComboBox.setItems(FXCollections.observableArrayList(studentService.getAllStudents()));
-        studentComboBox.setConverter(new StringConverter<Student>() {
+        studentComboBox.setConverter(new StringConverter<>() {
             @Override public String toString(Student s) { return s == null ? "" : s.getName(); }
             @Override public Student fromString(String string) { return null; }
         });
 
         courseComboBox.setItems(FXCollections.observableArrayList(courseService.getAllCourses()));
-        courseComboBox.setConverter(new StringConverter<Course>() {
+        courseComboBox.setConverter(new StringConverter<>() {
             @Override public String toString(Course c) { return c == null ? "" : c.getCourseName(); }
             @Override public Course fromString(String string) { return null; }
         });
@@ -62,28 +74,83 @@ public class AttendanceReportsController {
     }
 
     private void loadAllReports() {
-        reportList.setAll(attendanceService.getAllAttendances());
+        List<Attendance> all = attendanceService.getAllAttendances();
+        reportList.setAll(all);
         reportTable.setItems(reportList);
+        updateSummary(all);
+    }
+
+    private void updateSummary(List<Attendance> records) {
+        if (records.isEmpty()) {
+            summaryLabel.setText("No attendance records found.");
+            summaryLabel.getStyleClass().remove("low-attendance-warning");
+            return;
+        }
+        double percentage = attendanceService.calculateAttendancePercentage(records);
+        String text = String.format("Total Records: %d  |  Attendance Rate: %.1f%%", records.size(), percentage);
+        if (percentage < LOW_ATTENDANCE_THRESHOLD) {
+            text += "  |  Warning: Below 80% threshold";
+            if (!summaryLabel.getStyleClass().contains("low-attendance-warning")) {
+                summaryLabel.getStyleClass().add("low-attendance-warning");
+            }
+        } else {
+            summaryLabel.getStyleClass().remove("low-attendance-warning");
+        }
+        summaryLabel.setText(text);
     }
 
     @FXML
     public void handleGenerateReport() {
-        List<Attendance> all = attendanceService.getAllAttendances();
         Student selStudent = studentComboBox.getValue();
         Course selCourse = courseComboBox.getValue();
+        LocalDate fromDate = fromDatePicker.getValue();
+        LocalDate toDate = toDatePicker.getValue();
 
-        List<Attendance> filtered = all.stream()
-            .filter(a -> selStudent == null || a.getStudent().getStudentId().equals(selStudent.getStudentId()))
-            .filter(a -> selCourse == null || a.getClassSchedule().getCourse().getCourseId().equals(selCourse.getCourseId()))
-            .collect(Collectors.toList());
+        if (fromDate != null && toDate != null && fromDate.isAfter(toDate)) {
+            ViewUtil.showWarning("Invalid Date Range", "The 'From' date cannot be after the 'To' date.");
+            return;
+        }
+
+        List<Attendance> filtered = attendanceService.getFilteredAttendance(
+                selStudent != null ? selStudent.getStudentId() : null,
+                selCourse != null ? selCourse.getCourseId() : null,
+                fromDate,
+                toDate
+        );
 
         reportList.setAll(filtered);
+        updateSummary(filtered);
     }
 
     @FXML
     public void handleClearFilters() {
         studentComboBox.setValue(null);
         courseComboBox.setValue(null);
+        fromDatePicker.setValue(null);
+        toDatePicker.setValue(null);
         loadAllReports();
+    }
+
+    @FXML
+    public void handleExportCsv() {
+        if (reportList.isEmpty()) {
+            ViewUtil.showWarning("No Data", "There are no attendance records to export.");
+            return;
+        }
+
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Save Attendance Report as CSV");
+        fileChooser.setInitialFileName("attendance_report.csv");
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV Files", "*.csv"));
+
+        File file = fileChooser.showSaveDialog(reportTable.getScene().getWindow());
+        if (file != null) {
+            try {
+                CsvExportUtil.exportAttendanceToCsv(reportList, file);
+                ViewUtil.showInfo("Export Complete", "Report saved to:\n" + file.getAbsolutePath());
+            } catch (IOException e) {
+                ViewUtil.showError("Export Failed", "Could not write CSV file: " + e.getMessage());
+            }
+        }
     }
 }

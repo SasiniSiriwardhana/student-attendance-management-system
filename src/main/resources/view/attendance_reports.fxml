@@ -1,32 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.control.*?>
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 
-<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="com.sams.controller.AttendanceReportsController" spacing="15">
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.sams.controller.AttendanceReportsController" spacing="15">
     <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
-    
-    <Label text="Attendance Reports" style="-fx-font-size: 24px; -fx-font-weight: bold;"/>
-    
+
+    <Label text="Attendance Reports" styleClass="page-title"/>
+
     <HBox spacing="10" alignment="CENTER_LEFT">
-        <Label text="Filter by Student:"/>
-        <ComboBox fx:id="studentComboBox" prefWidth="200"/>
-        
-        <Label text="Filter by Course:"/>
-        <ComboBox fx:id="courseComboBox" prefWidth="200"/>
-        
-        <Button text="Generate Report" onAction="#handleGenerateReport" style="-fx-font-weight: bold;"/>
-        <Button text="Clear Filters" onAction="#handleClearFilters"/>
+        <Label text="Student:"/>
+        <ComboBox fx:id="studentComboBox" prefWidth="170"/>
+
+        <Label text="Course:"/>
+        <ComboBox fx:id="courseComboBox" prefWidth="170"/>
+
+        <Label text="From:"/>
+        <DatePicker fx:id="fromDatePicker" prefWidth="130"/>
+
+        <Label text="To:"/>
+        <DatePicker fx:id="toDatePicker" prefWidth="130"/>
     </HBox>
-    
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Button text="Generate Report" onAction="#handleGenerateReport" styleClass="primary-button"/>
+        <Button text="Clear Filters" onAction="#handleClearFilters"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Export CSV" onAction="#handleExportCsv"/>
+    </HBox>
+
+    <Label fx:id="summaryLabel" styleClass="summary-banner"/>
+
     <TableView fx:id="reportTable" VBox.vgrow="ALWAYS">
         <columns>
             <TableColumn fx:id="colDate" text="Date" prefWidth="100"/>
-            <TableColumn fx:id="colCourse" text="Course" prefWidth="120"/>
-            <TableColumn fx:id="colSubject" text="Subject" prefWidth="150"/>
-            <TableColumn fx:id="colStudent" text="Student" prefWidth="150"/>
+            <TableColumn fx:id="colCourse" text="Course" prefWidth="100"/>
+            <TableColumn fx:id="colSubject" text="Subject" prefWidth="200"/>
+            <TableColumn fx:id="colStudent" text="Student" prefWidth="180"/>
             <TableColumn fx:id="colStatus" text="Status" prefWidth="100"/>
-            <TableColumn fx:id="colRemarks" text="Remarks" prefWidth="150"/>
+            <TableColumn fx:id="colRemarks" text="Remarks" prefWidth="180"/>
         </columns>
     </TableView>
 </VBox>
