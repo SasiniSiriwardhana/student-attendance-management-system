@@ -3,7 +3,13 @@ package com.sams.entity;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "Attendance")
+@Table(
+    name = "Attendance",
+    uniqueConstraints = @UniqueConstraint(
+        name = "uq_attendance_class_student",
+        columnNames = {"class_id", "student_id"}
+    )
+)
 public class Attendance {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

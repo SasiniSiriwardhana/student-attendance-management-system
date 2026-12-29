@@ -71,7 +71,8 @@ CREATE TABLE IF NOT EXISTS Attendance (
     status ENUM('PRESENT', 'ABSENT', 'LATE', 'EXCUSED') NOT NULL,
     remarks VARCHAR(255),
     FOREIGN KEY (class_id) REFERENCES Class_Schedule(class_id) ON DELETE CASCADE,
-    FOREIGN KEY (student_id) REFERENCES Student(student_id) ON DELETE CASCADE
+    FOREIGN KEY (student_id) REFERENCES Student(student_id) ON DELETE CASCADE,
+    UNIQUE KEY uq_attendance_class_student (class_id, student_id)
 );
 
 -- ============================================================
@@ -95,10 +96,10 @@ INSERT INTO Course (course_code, course_name, description) VALUES
 INSERT INTO Subject (subject_code, subject_name, course_id) VALUES 
 ('CS-11258', 'Programming Fundamentals', 1),
 ('CS-12569',  'Data Structures & Algorithms', 1),
-('IT-24589', 'Computer Arichitecture & Operating Systems', 2),
+('IT-24589', 'Computer Architecture & Operating Systems', 2),
 ('IT-21364',  'Database Management Systems', 2),
 ('SE-12456', 'Software Design & Analysis', 3),
-('SE-14569', 'Web Application Devolpment', 3);
+('SE-14569', 'Web Application Development', 3);
 
 -- Students
 INSERT INTO Student (registration_number, name, email, phone, course_id) VALUES 
@@ -123,8 +124,8 @@ INSERT INTO Lecturer (employee_id, name, email, phone, user_id) VALUES
 INSERT INTO Lecturer_Subject (lecturer_id, subject_id) VALUES 
 (1, 1), -- Dr. Rathnayake -> Programming Fundamentals
 (1, 2), -- Dr. Rathnayake -> Data Structures & Algorithms
-(2, 3), -- Ms. Peiris  -> Computer Arichitecture & Operating Systems
+(2, 3), -- Ms. Peiris  -> Computer Architecture & Operating Systems
 (2, 4), -- Ms. Peiris  -> Database Management Systems
 (3, 5), -- Mr. Wijesinghe -> Software Design Patterns
-(3, 6); -- Mr. Wijesinghe -> Web Application Develoment
+(3, 6); -- Mr. Wijesinghe -> Web Application Development
 
