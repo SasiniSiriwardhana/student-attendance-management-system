@@ -7,6 +7,7 @@ import com.sams.service.UserService;
 import com.sams.service.impl.LecturerServiceImpl;
 import com.sams.service.impl.UserServiceImpl;
 import com.sams.util.UserSession;
+import com.sams.util.ValidationUtil;
 import com.sams.util.ViewUtil;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -30,12 +31,12 @@ public class LoginController {
         String username = usernameField.getText();
         String password = passwordField.getText();
 
-        if (username.isBlank() || password.isEmpty()) {
-            errorLabel.setText("Please enter username and password.");
-            errorLabel.setVisible(true);
+        if (ValidationUtil.isBlank(username) || password == null || password.isEmpty()) {
+            showError("Please enter username and password.");
             return;
         }
 
+        errorLabel.setVisible(false);
         User user = userService.authenticate(username.trim(), password);
 
         if (user != null) {
@@ -50,10 +51,18 @@ public class LoginController {
                 ViewUtil.switchScene(stage, "/view/admin_dashboard.fxml", "Admin Dashboard - SAMS");
             } else if ("Lecturer".equalsIgnoreCase(user.getRole())) {
                 ViewUtil.switchScene(stage, "/view/lecturer_dashboard.fxml", "Lecturer Dashboard - SAMS");
+            } else {
+                UserSession.clear();
+                showError("Account role is not authorized to access this application.");
             }
         } else {
-            errorLabel.setText("Invalid username or password.");
-            errorLabel.setVisible(true);
+            passwordField.clear();
+            showError("Invalid username or password.");
         }
+    }
+
+    private void showError(String message) {
+        errorLabel.setText(message);
+        errorLabel.setVisible(true);
     }
 }
