@@ -22,7 +22,7 @@ public abstract class GenericDAOImpl<T, ID> implements GenericDAO<T, ID> {
             transaction.commit();
         } catch (Exception e) {
             if (transaction != null) transaction.rollback();
-            e.printStackTrace();
+            throw new RuntimeException("Failed to save " + entityClass.getSimpleName() + ": " + e.getMessage(), e);
         }
     }
 
@@ -35,7 +35,7 @@ public abstract class GenericDAOImpl<T, ID> implements GenericDAO<T, ID> {
             transaction.commit();
         } catch (Exception e) {
             if (transaction != null) transaction.rollback();
-            e.printStackTrace();
+            throw new RuntimeException("Failed to update " + entityClass.getSimpleName() + ": " + e.getMessage(), e);
         }
     }
 
@@ -51,7 +51,7 @@ public abstract class GenericDAOImpl<T, ID> implements GenericDAO<T, ID> {
             transaction.commit();
         } catch (Exception e) {
             if (transaction != null) transaction.rollback();
-            e.printStackTrace();
+            throw new RuntimeException("Failed to delete " + entityClass.getSimpleName() + ": " + e.getMessage(), e);
         }
     }
 

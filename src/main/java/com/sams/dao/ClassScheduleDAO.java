@@ -1,3 +1,8 @@
 package com.sams.dao;
+
 import com.sams.entity.ClassSchedule;
-public interface ClassScheduleDAO extends GenericDAO<ClassSchedule, Integer> {}
+import java.util.List;
+
+public interface ClassScheduleDAO extends GenericDAO<ClassSchedule, Integer> {
+    List<ClassSchedule> findByLecturerId(int lecturerId);
+}
